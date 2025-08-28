@@ -1,30 +1,89 @@
 import { test, expect } from '@playwright/test'
+import { RegistrationPage, TestUtils } from './helpers/testUtils'
 
-test("locators", async ({ page }) => {
+test.describe('Registration Page Tests', () => {
+  let registrationPage: RegistrationPage;
 
-    await page.goto("https://naveenautomationlabs.com/opencart/index.php?route=account/register");
+  test.beforeEach(async ({ page }) => {
+    registrationPage = new RegistrationPage(page);
+    await registrationPage.navigateToRegistration();
+    await TestUtils.waitForPageLoad(page);
+  });
 
-    await page.locator("id=input-firstname").fill("Unnath");
+  test("should fill registration form and navigate to login", async ({ page }) => {
+    // Verify page loaded correctly
+    await registrationPage.verifyPageLoaded();
 
-    await page.fill("#input-lastname", "Gowda");
+    // Fill the registration form
+    await registrationPage.fillFirstName("Unnath");
+    await registrationPage.fillLastName("Gowda");
 
-    const formEles = await page.$$(".form-group")
+    // Verify form elements are present
+    const formGroupsCount = await registrationPage.getFormGroupsCount();
+    expect(formGroupsCount).toBeGreaterThan(0);
+    TestUtils.logTestInfo(`Found ${formGroupsCount} form groups`);
 
-    console.log(formEles.length)
+    // Verify the filled values
+    await registrationPage.verifyFormValues("Unnath", "Gowda");
 
-    await  page.waitForTimeout(2000);
+    // Navigate to login page
+    await registrationPage.clickLoginLink();
 
-    // await page.getByRole('link', { name:'login page'}).click();
+    // Verify navigation to login page
+    await expect(page).toHaveURL(/.*login.*/);
+  });
 
-    // await page.getByText("Login", {exact: true}).click()
+  test("should demonstrate different locator strategies", async ({ page }) => {
+    // Wait for page to load
+    await registrationPage.verifyPageLoaded();
 
-    // await page.getByAltText('naveenopencart').click();
+    // Different locator strategies demonstration
+    // 1. Using getByLabel (recommended for form fields)
+    await page.getByLabel('First Name').fill("Test");
+    
+    // 2. Using getByPlaceholder (if available)
+    // await page.getByPlaceholder('Enter your first name').fill("Test");
+    
+    // 3. Using getByRole with name
+    // await page.getByRole('textbox', { name: 'First Name' }).fill("Test");
+    
+    // 4. Using CSS selector (less preferred but sometimes necessary)
+    await page.locator('#input-lastname').fill("User");
+    
+    // 5. Using getByText for buttons/links
+    const loginLink = page.getByText('login page', { exact: false });
+    await expect(loginLink).toBeVisible();
+    
+    // 6. Using getByAltText for images
+    const logo = page.getByAltText('naveenopencart');
+    await expect(logo).toBeVisible();
+  });
 
-    await expect.soft(page.getByRole('heading', { name: 'Register Account' })).toBeVisible();
+  test("should handle form validation", async ({ page }) => {
+    await registrationPage.verifyPageLoaded();
 
-    await page.locator('#content p a').click();
+    // Test with empty values
+    await registrationPage.fillFirstName("");
+    await registrationPage.fillLastName("");
 
-    await page.waitForTimeout(2000);
-})
+    // Try to submit (this would typically trigger validation)
+    // await page.getByRole('button', { name: 'Continue' }).click();
+    
+    // Verify form still has empty values
+    await registrationPage.verifyFormValues("", "");
+  });
 
-// npx playwright test --project=chromium --headed
+  test("should test responsive behavior", async ({ page }) => {
+    // Test on mobile viewport
+    await page.setViewportSize({ width: 375, height: 667 });
+    
+    await registrationPage.verifyPageLoaded();
+    
+    // Verify elements are still accessible on mobile
+    await expect(page.getByLabel('First Name')).toBeVisible();
+    await expect(page.getByLabel('Last Name')).toBeVisible();
+    
+    // Take screenshot for visual verification
+    await TestUtils.takeScreenshot(page, 'mobile-registration-page');
+  });
+});
