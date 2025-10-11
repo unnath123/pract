@@ -42,6 +42,7 @@ test("API PUT", async ({ request }) => {
 
     console.log(response1.status())
     expect(response1.status()).toBe(200)
+    console.log("test-2")
 
 })
 
