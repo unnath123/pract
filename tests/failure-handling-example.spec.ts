@@ -10,6 +10,7 @@ test.describe('Enhanced Failure Handling Examples', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to a test page
     await page.goto('https://example.com');
+    console.log("test3")
   });
 
   test('should automatically capture screenshot on assertion failure', async ({ page }) => {
