@@ -8,5 +8,7 @@ test("API test", async ({ request }) => {
 
     console.log("one")
 
-    
+    console.log("one")
+
+    console.log("one")
 })
