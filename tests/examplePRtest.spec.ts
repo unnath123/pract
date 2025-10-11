@@ -6,9 +6,5 @@ test("API test", async ({ request }) => {
     console.log(await response.json());
     console.log("one")
 
-    console.log("one")
 
-    console.log("one")
-
-    console.log("one")
 })
